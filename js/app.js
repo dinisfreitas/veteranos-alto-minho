@@ -82,6 +82,7 @@ function renderTaca(container,rounds){
     '<div class="taca-games">'+round.matches.map(match=>'<article class="taca-game">'+
       '<span class="card-kicker">Jogo '+safe(match.number)+'</span>'+
       cupPair(match,'home')+cupPair(match,'away')+
+      (match.number===7 ? '<p class="taca-penalties">Adiado para 8 de dezembro de 2026.</p>' : '')+
       (match.penalties ? '<p class="taca-penalties">Penáltis: '+safe(match.penalties.join('–'))+'</p>' : '')+
     '</article>').join('')+'</div>'+
   '</section>').join('');
