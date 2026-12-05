@@ -230,6 +230,16 @@ async function loadCampeonatoClassificacao() {
   }
   return ordered;
 }
+function cupPenalties(homeRow, awayRow) {
+  const value = row => row?.c?.[4]?.v ?? row?.c?.[4]?.f ?? '';
+  const home = String(value(homeRow)).trim();
+  const away = String(value(awayRow)).trim();
+  const pair = /^(\d+)\s*[-–—:]\s*(\d+)$/.exec(home || away);
+  if (pair && (!home || !away)) return [Number(pair[1]), Number(pair[2])];
+  if (/^\d+$/.test(home) && /^\d+$/.test(away)) return [Number(home), Number(away)];
+  return null;
+}
+
 function cupGames(rows, firstNumber, count) {
   const matches = [];
   for (let i = 0; i < rows.length; i++) {
@@ -242,9 +252,13 @@ function cupGames(rows, firstNumber, count) {
     // Os golos ficam na quarta coluna de cada bloco (E/K/Q/W), após a coluna vazia.
     const homeScore = cell(rows[i], 3), awayScore = awayRow ? cell(awayRow, 3) : null;
     const played = Number.isInteger(homeScore) && homeScore >= 0 && Number.isInteger(awayScore) && awayScore >= 0;
+    const penalties = played && homeScore === awayScore ? cupPenalties(rows[i], awayRow) : null;
+    const [homeDecider, awayDecider] = penalties || [homeScore, awayScore];
+    const winner = played && home && away && homeDecider !== awayDecider
+      ? (homeDecider > awayDecider ? 'home' : 'away') : null;
     matches.push({number: Number(match[1]), home: home ? String(home) : null,
       away: away ? String(away) : null,
-      homeScore: played ? homeScore : null, awayScore: played ? awayScore : null});
+      homeScore: played ? homeScore : null, awayScore: played ? awayScore : null, penalties, winner});
   }
   if (matches.length !== count || matches.some((match, index) => match.number !== firstNumber + index)) {
     throw new Error('O quadro da Taça está incompleto.');
@@ -256,10 +270,10 @@ async function loadCampeonatoTaca() {
   // Cada bloco contém uma fase do quadro; as linhas vazias são omitidas pelo Google Visualization.
   const [dates, first, quarters, semis, final] = await Promise.all([
     sheetQuery('Taça', 'C3:U3'),
-    sheetQuery('Taça', 'B7:E36'),
-    sheetQuery('Taça', 'H9:K34'),
-    sheetQuery('Taça', 'N13:Q30'),
-    sheetQuery('Taça', 'T21:W22'),
+    sheetQuery('Taça', 'B7:F36'),
+    sheetQuery('Taça', 'H9:L34'),
+    sheetQuery('Taça', 'N13:R30'),
+    sheetQuery('Taça', 'T21:X22'),
   ]);
   const day = dates[0];
   const rounds = [

@@ -70,12 +70,19 @@ function renderJornadas(desktop,mobile,jogos,latestFirst=false){
 }
 function renderTaca(container,rounds){
   const cupTeam=(name,align='')=>name ? teamLabel(name,align) : '<span class="taca-draw-placeholder">Equipa por sortear</span>';
+  const cupPair=(match,side)=>{
+    const won=match.winner===side;
+    const badge=match.number===15 ? 'Vencedor da Taça' : 'Segue em frente';
+    return '<div class="taca-pair'+(won?' taca-pair-winner':'')+'"><div class="taca-team">'+
+      cupTeam(match[side])+(won?'<span class="taca-winner">'+badge+'</span>':'')+
+      '</div><strong class="taca-score">'+safe(match[side+'Score'] ?? '–')+'</strong></div>';
+  };
   container.innerHTML=rounds.map(round=>'<section class="jornada-card taca-round">'+
     '<header class="jornada-heading"><h2>'+safe(round.title)+'</h2><span>'+safe(dateISO(round.date) ? fmtDate(dateISO(round.date)) : round.date)+'</span></header>'+
     '<div class="taca-games">'+round.matches.map(match=>'<article class="taca-game">'+
       '<span class="card-kicker">Jogo '+safe(match.number)+'</span>'+
-      '<div class="taca-pair">'+cupTeam(match.home)+'<strong>'+safe(match.homeScore ?? '–')+'</strong></div>'+
-      '<div class="taca-pair">'+cupTeam(match.away)+'<strong>'+safe(match.awayScore ?? '–')+'</strong></div>'+
+      cupPair(match,'home')+cupPair(match,'away')+
+      (match.penalties ? '<p class="taca-penalties">Penáltis: '+safe(match.penalties.join('–'))+'</p>' : '')+
     '</article>').join('')+'</div>'+
   '</section>').join('');
 }

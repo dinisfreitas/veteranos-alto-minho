@@ -65,7 +65,7 @@ img{max-width:100%;display:block}.container{width:min(1120px,92vw);margin:0 auto
 .taca-game .card-kicker{display:block;margin-bottom:8px}
 .taca-pair{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;gap:12px;padding:8px 0;font-weight:800}
 .taca-pair+.taca-pair{border-top:1px solid var(--line)}
-.taca-pair strong{display:grid;place-items:center;min-height:32px;border-radius:8px;background:#f2f5ef;font-variant-numeric:tabular-nums}
+.taca-pair .taca-score{display:grid;place-items:center;min-height:32px;border-radius:8px;background:#f2f5ef;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.taca-games{grid-template-columns:1fr;padding:14px}}
 
 
@@ -170,3 +170,8 @@ img{max-width:100%;display:block}.container{width:min(1120px,92vw);margin:0 auto
   .nav.open .nav-links{display:flex}
   .nav-links a{border-radius:12px;background:#f3f4f6}
 }
+
+.taca-team{min-width:0}
+.taca-winner{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;background:#e8f7df;color:#235412;font-size:.75rem}
+.taca-pair-winner .taca-score{background:#e8f7df;color:#235412}
+.taca-penalties{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:.875rem;font-weight:700}
